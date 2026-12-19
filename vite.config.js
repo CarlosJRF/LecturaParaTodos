@@ -20,4 +20,13 @@ export default defineConfig({
       }),
   ].filter(Boolean),
   build: { sourcemap: coverage },
+  server: {
+    // Los reportes de cobertura y las capturas de Cypress se escriben dentro del proyecto:
+    // sin esto, el servidor de desarrollo recarga la página en mitad de las pruebas E2E.
+    watch: { ignored: ['**/coverage/**', '**/coverage-e2e/**', '**/.nyc_output/**', '**/cypress/**'] },
+  },
+  optimizeDeps: {
+    // Empaqueta las dependencias al arrancar, y no en la primera visita (evita una recarga).
+    include: ['react', 'react-dom/client', 'react-router', 'zustand', 'msw', 'msw/browser', 'graphql'],
+  },
 })

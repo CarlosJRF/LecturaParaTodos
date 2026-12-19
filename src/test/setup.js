@@ -3,7 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { server } from '../mocks/node'
 import { resetStores } from './stores'
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 
 afterEach(() => {
   cleanup()
