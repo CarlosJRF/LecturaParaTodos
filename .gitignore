@@ -13,3 +13,6 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Material personal (guía y guion de presentación, solo local)
+material-personal/
