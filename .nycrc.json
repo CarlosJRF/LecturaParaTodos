@@ -1,0 +1,10 @@
+{
+  "all": true,
+  "include": ["src/**/*.{js,jsx}"],
+  "exclude": ["src/**/*.test.*", "src/test/**", "src/mocks/browser.js"],
+  "check-coverage": true,
+  "lines": 51,
+  "statements": 51,
+  "temp-dir": ".nyc_output",
+  "report-dir": "coverage-e2e"
+}

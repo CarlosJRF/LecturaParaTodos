@@ -1,0 +1,60 @@
+{
+  "name": "lectura-para-todos",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && cp dist/index.html dist/404.html",
+    "preview": "vite preview --port 4173 --strictPort",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build:e2e": "VITE_COVERAGE=true vite build",
+    "e2e": "npm run build:e2e && start-server-and-test preview http://localhost:4173 cy:run && npm run e2e:coverage",
+    "cy:run": "cypress run",
+    "e2e:open": "start-server-and-test dev http://localhost:5173 'cypress open'",
+    "e2e:coverage": "nyc report --reporter=text-summary --reporter=json-summary --report-dir=coverage-e2e && nyc check-coverage"
+  },
+  "dependencies": {
+    "graphql": "^16.15.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@cypress/code-coverage": "^4.1.3",
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "cypress": "^16.6.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-cypress": "^7.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "jsdom": "^31.3.0",
+    "msw": "^3.0.12",
+    "nyc": "^18.0.0",
+    "start-server-and-test": "^3.0.13",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4",
+    "vite-plugin-istanbul": "^9.0.1",
+    "vitest": "^5.1.2"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

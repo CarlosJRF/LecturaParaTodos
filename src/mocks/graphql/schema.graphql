@@ -1,0 +1,86 @@
+# Contrato GraphQL (mock) — Préstamos y usuarios
+#
+# NO HAY SERVIDOR GRAPHQL REAL. Este esquema lo EJECUTA el mock (MSW) dentro del navegador
+# (service worker) y dentro de Node en Vitest: el handler de src/mocks/handlers/graphql.js
+# construye un esquema ejecutable con `buildSchema` (paquete `graphql`) a partir de
+# src/mocks/graphql/schema.graphql (copia verificada por test de este archivo) y resuelve
+# cada consulta con `graphql()` sobre los datos simulados de src/mocks/db.js.
+# - Solo se devuelven los campos pedidos en la consulta.
+# - Consulta inválida (sintaxis, campo inexistente, sin operación) → HTTP 400 + `errors`.
+#
+# Endpoint: POST ${import.meta.env.BASE_URL}graphql
+#   (local: /graphql · GitHub Pages: /LecturaParaTodos/graphql)
+# Cuerpo: { "query": "...", "operationName": "...", "variables": { ... } }
+# Solo consultas: no existen mutaciones (principio I de la constitución).
+
+"Fecha de calendario en formato YYYY-MM-DD (sin hora ni zona horaria)."
+scalar Date
+
+type Book {
+  isbn: ID!
+  title: String!
+  author: String!
+  genre: String!
+}
+
+type User {
+  id: ID!
+  name: String!
+  "Préstamos activos del usuario, ordenados por returnDate ascendente."
+  loans: [Loan!]!
+}
+
+type Loan {
+  id: ID!
+  loanDate: Date!
+  daysRequested: Int!
+  "loanDate + daysRequested días de calendario."
+  returnDate: Date!
+  user: User!
+  book: Book!
+}
+
+type Query {
+  "Préstamos activos ordenados por returnDate ascendente (FR-016)."
+  loans: [Loan!]!
+
+  "Usuarios con al menos un préstamo activo, ordenados por nombre (FR-017)."
+  users: [User!]!
+}
+
+# ---------------------------------------------------------------------------
+# Operaciones que usa la aplicación (src/services/loansApi.js)
+# ---------------------------------------------------------------------------
+#
+# query GetLoans {
+#   loans {
+#     id loanDate daysRequested returnDate
+#     user { id name }
+#     book { isbn title author }
+#   }
+# }
+#
+# query GetUsers {
+#   users {
+#     id name
+#     loans { id loanDate daysRequested returnDate book { isbn title author } }
+#   }
+# }
+#
+# ---------------------------------------------------------------------------
+# Errores
+# ---------------------------------------------------------------------------
+# Éxito: HTTP 200 { "data": { ... } }
+# Error: HTTP <status> {
+#   "errors": [{ "message": "...", "extensions": { "code": "UNAUTHORIZED", "status": 401 } }]
+# }
+#
+# | status | extensions.code   | Cuándo                                   |
+# |--------|-------------------|------------------------------------------|
+# | 400    | BAD_REQUEST       | Consulta que no valida contra el esquema |
+# | 401    | UNAUTHORIZED      | Solo simulado (worker/server.use)        |
+# | 404    | NOT_FOUND         | Solo simulado (worker/server.use)        |
+# | 500    | INTERNAL_ERROR    | Solo simulado (worker/server.use)        |
+#
+# El cliente (src/services/graphqlClient.js) lanza ApiError(status) si la respuesta HTTP no
+# es OK o si el cuerpo trae `errors` (usa extensions.status, por defecto 500).

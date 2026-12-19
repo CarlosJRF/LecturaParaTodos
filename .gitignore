@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+coverage-e2e/
+.nyc_output/
+cypress/screenshots/
+cypress/videos/
+*.log
+.env*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
